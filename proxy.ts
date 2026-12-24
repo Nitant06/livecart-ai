@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 const COOKIE_NAME = "livecart_session";
 const secret = new TextEncoder().encode(process.env.JWT_SECRET!);
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
 
   const token = request.cookies.get(COOKIE_NAME)?.name;
