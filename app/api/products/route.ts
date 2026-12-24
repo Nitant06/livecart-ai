@@ -1,6 +1,7 @@
 import { db } from "@/db";
 import { products } from "@/db/schema";
 import { getSession } from "@/lib/get-session";
+import { invalidateShopCache } from "@/lib/redis";
 import { desc, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import z from "zod";
@@ -71,6 +72,8 @@ export async function POST(req: Request) {
         imageUrl: imageUrl || null,
       })
       .returning();
+
+    await invalidateShopCache(session.slug);
 
     return NextResponse.json({ product: newProduct }, { status: 201 });
   } catch (err) {

@@ -1,6 +1,7 @@
 import { db } from "@/db";
 import { products } from "@/db/schema";
 import { getSession } from "@/lib/get-session";
+import { invalidateShopCache } from "@/lib/redis";
 import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import z from "zod";
@@ -66,6 +67,8 @@ export async function PATCH(req: Request, context: RouteContext) {
       return NextResponse.json({ error: "Product not found" }, { status: 404 });
     }
 
+    await invalidateShopCache(session.slug);
+
     return NextResponse.json({ product: updated }, { status: 200 });
   } catch (err) {
     console.error("PATCH product error:", err);
@@ -106,6 +109,8 @@ export async function DELETE(_req: Request, context: RouteContext) {
     if (!deleted) {
       return NextResponse.json({ error: "Product not found" }, { status: 404 });
     }
+
+    await invalidateShopCache(session.slug);
 
     return NextResponse.json({ deletedId: deleted.id }, { status: 200 });
   } catch (err) {
