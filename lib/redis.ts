@@ -1,3 +1,4 @@
+import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 
 export const redis = new Redis({
@@ -17,3 +18,9 @@ export async function invalidateShopCache(slug: string) {
     console.error("Failed to invalidate Redis cache:", err);
   }
 }
+
+export const orderRateLimiter = new Ratelimit({
+  redis,
+  limiter: Ratelimit.slidingWindow(5, "1 m"),
+  prefix: "ratelimit:orders",
+});
