@@ -3,6 +3,12 @@ import z from "zod";
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
 
+const MODELS = [
+  "gemini-3.5-flash-lite",
+  "gemini-3.6-flash",
+  "gemini-3.8-flash",
+];
+
 const aiExtractionSchema = z.object({
   isPaymentScreenshot: z.boolean(),
   utrNumber: z.string().nullable().optional(),
@@ -45,40 +51,56 @@ Extract these exact fields:
 7. confidenceNote: A short 1-sentence note explaining what you found or any suspicious/missing details.
     `;
 
-  const response = await ai.models.generateContent({
-    model: "gemini-3.8-flash",
-    contents: [
-      { text: prompt },
-      {
-        inlineData: {
-          mimeType,
-          data: imageBase64,
-        },
-      },
-    ],
-    config: {
-      responseMimeType: "application/json",
-      responseSchema: {
-        type: Type.OBJECT,
-        properties: {
-          isPaymentScreenshot: { type: Type.BOOLEAN },
-          utrNumber: { type: Type.STRING, nullable: true },
-          amountPaidInr: { type: Type.INTEGER, nullable: true },
-          paymentApp: { type: Type.STRING, nullable: true },
-          selectedSize: { type: Type.STRING, nullable: true },
-          quantity: { type: Type.INTEGER, nullable: true },
-          confidenceNote: { type: Type.STRING },
-        },
-        required: ["isPaymentScreenshot", "confidenceNote"],
-      },
-    },
-  });
+  let responseText: string | undefined;
+  let lastError: unknown;
 
-  if (!response.text) {
+  // Try each model in order until one succeeds
+  for (const model of MODELS) {
+    try {
+      const response = await ai.models.generateContent({
+        model,
+        contents: [
+          { text: prompt },
+          {
+            inlineData: {
+              mimeType,
+              data: imageBase64,
+            },
+          },
+        ],
+        config: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              isPaymentScreenshot: { type: Type.BOOLEAN },
+              utrNumber: { type: Type.STRING, nullable: true },
+              amountPaidInr: { type: Type.INTEGER, nullable: true },
+              paymentApp: { type: Type.STRING, nullable: true },
+              selectedSize: { type: Type.STRING, nullable: true },
+              quantity: { type: Type.INTEGER, nullable: true },
+              confidenceNote: { type: Type.STRING },
+            },
+            required: ["isPaymentScreenshot", "confidenceNote"],
+          },
+        },
+      });
+
+      if (response.text) {
+        responseText = response.text;
+        break; // Success! Stop trying backup models
+      }
+    } catch (err) {
+      console.warn(`Model ${model} failed, trying fallback...`);
+      lastError = err;
+    }
+  }
+
+  if (!responseText) {
     throw new Error("Gemini returned an empty response");
   }
 
-  const rawJson = JSON.parse(response.text);
+  const rawJson = JSON.parse(responseText);
   const parsed = aiExtractionSchema.parse(rawJson);
 
   const cleanUtr = parsed.utrNumber

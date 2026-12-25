@@ -3,7 +3,6 @@ import { orders, products, sellers } from "@/db/schema";
 import { uploadImage } from "@/lib/cloudinary";
 import { extractOrderAndPayment } from "@/lib/gemini";
 import { invalidateShopCache, orderRateLimiter } from "@/lib/redis";
-import { error } from "console";
 import { and, eq, gte, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
@@ -166,5 +165,11 @@ export async function POST(req: Request) {
       { order: createdOrder, aiAnalysis: aiResult },
       { status: 201 },
     );
-  } catch (error) {}
+  } catch (err) {
+    console.error("Verify order error:", err);
+    return NextResponse.json(
+      { error: "Order verification failed" },
+      { status: 500 },
+    );
+  }
 }
