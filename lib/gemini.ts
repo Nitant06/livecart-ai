@@ -52,7 +52,6 @@ Extract these exact fields:
     `;
 
   let responseText: string | undefined;
-  let lastError: unknown;
 
   // Try each model in order until one succeeds
   for (const model of MODELS) {
@@ -90,9 +89,8 @@ Extract these exact fields:
         responseText = response.text;
         break; // Success! Stop trying backup models
       }
-    } catch (err) {
+    } catch {
       console.warn(`Model ${model} failed, trying fallback...`);
-      lastError = err;
     }
   }
 
