@@ -7,7 +7,7 @@ const secret = new TextEncoder().encode(process.env.JWT_SECRET!);
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
 
-  const token = request.cookies.get(COOKIE_NAME)?.name;
+  const token = request.cookies.get(COOKIE_NAME)?.value;
 
   let isLoggedIn = false;
   if (token) {
