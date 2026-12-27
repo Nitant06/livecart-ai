@@ -16,6 +16,7 @@ import {
   Store,
 } from "lucide-react";
 import OrdersTab, { type OrderItem } from "@/components/OrdersTab";
+import ProductsTab, { ProductItem } from "@/components/ProductsTab";
 
 type SellerProfile = {
   id: number;
@@ -36,24 +37,31 @@ type DashboardTab = "orders" | "products";
 
 // Standalone function outside the component that fetches /api/auth/me and /api/orders at the same time and checks for 401
 async function fetchDashboardData() {
-  const [meRes, ordersRes] = await Promise.all([
+  const [meRes, ordersRes, productsRes] = await Promise.all([
     fetch("/api/auth/me"),
     fetch("/api/orders"),
+    fetch("/api/products"),
   ]);
 
-  if (meRes.status === 401 || ordersRes.status === 401) {
+  if (
+    meRes.status === 401 ||
+    ordersRes.status === 401 ||
+    productsRes.status === 401
+  ) {
     return { unauthorized: true as const };
   }
 
-  const [meData, ordersData] = await Promise.all([
+  const [meData, ordersData, productsData] = await Promise.all([
     meRes.json(),
     ordersRes.json(),
+    productsRes.json(),
   ]);
 
   return {
     unauthorized: false as const,
     seller: meData.seller as SellerProfile,
     orders: (ordersData.orders || []) as OrderItem[],
+    products: (productsData.products || []) as ProductItem[],
     stats: (ordersData.stats || {
       totalOrders: 0,
       verifiedRevenue: 0,
@@ -68,6 +76,7 @@ export default function DashboardPage() {
 
   const [seller, setSeller] = useState<SellerProfile | null>(null);
   const [orders, setOrders] = useState<OrderItem[]>([]);
+  const [products, setProducts] = useState<ProductItem[]>([]);
   const [stats, setStats] = useState<OrderStats>({
     totalOrders: 0,
     verifiedRevenue: 0,
@@ -81,35 +90,19 @@ export default function DashboardPage() {
 
   const loadDashboardData = useCallback(async () => {
     try {
-      // Fetch seller profile and orders simultaneously
-      const [meRes, ordersRes] = await Promise.all([
-        fetch("/api/auth/me"),
-        fetch("/api/orders"),
-      ]);
-
-      if (meRes.status === 401 || ordersRes.status === 401) {
+      const data = await fetchDashboardData();
+      if (data.unauthorized) {
         router.push("/auth");
         return;
       }
 
-      const [meData, ordersData] = await Promise.all([
-        meRes.json(),
-        ordersRes.json(),
-      ]);
-
-      setSeller(meData.seller);
-      setOrders(ordersData.orders || []);
-      setStats(
-        ordersData.stats || {
-          totalOrders: 0,
-          verifiedRevenue: 0,
-          flaggedCount: 0,
-        },
-      );
+      setSeller(data.seller);
+      setOrders(data.orders);
+      setProducts(data.products);
+      setStats(data.stats);
     } catch (err) {
       console.error("Failed to load dashboard:", err);
     } finally {
-      setLoading(false);
       setRefreshing(false);
     }
   }, [router]);
@@ -129,6 +122,7 @@ export default function DashboardPage() {
 
         setSeller(data.seller);
         setOrders(data.orders);
+        setProducts(data.products);
         setStats(data.stats);
       } catch (err) {
         console.error("Failed to load dashboard:", err);
@@ -291,7 +285,7 @@ export default function DashboardPage() {
               }`}
             >
               <Package className="h-4 w-4" />
-              Products Inventory
+              Products Inventory ({products.length})
             </button>
           </div>
 
@@ -315,9 +309,10 @@ export default function DashboardPage() {
         {activeTab === "orders" ? (
           <OrdersTab orders={orders} onOrderUpdated={loadDashboardData} />
         ) : (
-          <div className="bg-white border border-slate-200 rounded-2xl p-10 text-center text-slate-500 text-sm">
-            Products inventory panel coming right up in Part 2!
-          </div>
+          <ProductsTab
+            products={products}
+            onProductsChanged={loadDashboardData}
+          />
         )}
       </main>
     </div>
