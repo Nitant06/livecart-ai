@@ -67,7 +67,7 @@ export default function AuthPage() {
           </div>
           <div>
             <h1 className="text-xl font-bold text-slate-900 leading-tight">
-              LiveCart AI
+              LiveCart
             </h1>
             <p className="text-xs text-slate-500">
               WhatsApp &amp; UPI Order Manager
