@@ -306,6 +306,7 @@ function PublicShopContent() {
         ? `${product.title} ${firstSize} size 1 piece bhej do`
         : `${product.title} 1 piece bhej do`,
     );
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function handleBackToCatalog() {
@@ -314,6 +315,7 @@ function PublicShopContent() {
     setOrderResult(null);
     setSubmitError(null);
     void refreshCatalog();
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   async function handleSubmitOrder(e: FormEvent<HTMLFormElement>) {
@@ -363,6 +365,7 @@ function PublicShopContent() {
 
       setOrderResult(data as OrderVerifyResponse);
       clearScreenshot();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } catch {
       setSubmitError("Network error while uploading screenshot.");
     } finally {

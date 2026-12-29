@@ -28,9 +28,9 @@ interface WorkflowStep {
 const FEATURES: FeatureItem[] = [
   {
     icon: Sparkles,
-    title: "Feature Title 1",
+    title: "Gemini Multimodal UPI OCR",
     description:
-      "Brief explanation of what this feature does and why it matters.",
+      "Extracts 12-digit UTR numbers, paid amounts, payment apps, and Hinglish size requests directly from GPay, PhonePe, and Paytm screenshots.",
   },
   {
     icon: ShieldAlert,
@@ -136,7 +136,7 @@ export default function HomePage() {
           {/* Subtitle */}
           <p className="mt-5 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
             Stop manually matching hundreds of GPay screenshots and Hinglish
-            WhatsApp orders after every live stream. LiveCart AI extracts UTR
+            WhatsApp orders after every live stream. LiveCart extracts UTR
             numbers, catches reused receipts, and keeps your inventory accurate
             in real time.
           </p>
