@@ -16,7 +16,7 @@ import {
   Store,
 } from "lucide-react";
 import OrdersTab, { type OrderItem } from "@/components/OrdersTab";
-import ProductsTab, { ProductItem } from "@/components/ProductsTab";
+import ProductsTab, { type ProductItem } from "@/components/ProductsTab";
 
 type SellerProfile = {
   id: number;
@@ -35,7 +35,6 @@ type OrderStats = {
 
 type DashboardTab = "orders" | "products";
 
-// Standalone function outside the component that fetches /api/auth/me and /api/orders at the same time and checks for 401
 async function fetchDashboardData() {
   const [meRes, ordersRes, productsRes] = await Promise.all([
     fetch("/api/auth/me"),
@@ -70,7 +69,6 @@ async function fetchDashboardData() {
   };
 }
 
-// Component State & Data Synchronization
 export default function DashboardPage() {
   const router = useRouter();
 
@@ -164,39 +162,42 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-slate-50 overflow-x-hidden">
       {/* Top Navbar */}
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center">
+      <header className="bg-white border-b border-slate-200 sticky top-0 z-20">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+            <div className="h-9 w-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
               <Store className="h-5 w-5" />
             </div>
-            <div>
-              <h1 className="font-bold text-slate-900 leading-tight">
+            <div className="min-w-0 flex-1">
+              <h1 className="font-bold text-slate-900 leading-tight truncate">
                 {seller?.shopName || "LiveCart AI"}
               </h1>
-              <p className="text-xs text-slate-500">UPI: {seller?.upiId}</p>
+              <p className="text-xs text-slate-500 truncate">
+                UPI: {seller?.upiId}
+              </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {seller && (
               <>
                 <button
                   type="button"
                   onClick={handleCopyShopLink}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-2.5 sm:px-3 py-2 text-xs font-medium text-slate-700 whitespace-nowrap transition cursor-pointer"
                 >
                   {copied ? (
                     <>
-                      <Check className="h-3.5 w-3.5 text-emerald-600" />
-                      Copied!
+                      <Check className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                      <span>Copied!</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="h-3.5 w-3.5" />
-                      Copy Shop Link
+                      <Copy className="h-3.5 w-3.5 shrink-0" />
+                      <span className="sm:hidden">Copy Link</span>
+                      <span className="hidden sm:inline">Copy Shop Link</span>
                     </>
                   )}
                 </button>
@@ -205,10 +206,10 @@ export default function DashboardPage() {
                   href={`/shop/${seller.slug}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 px-3 py-2 text-xs font-medium text-emerald-700 transition"
+                  className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 px-3 py-2 text-xs font-medium text-emerald-700 whitespace-nowrap transition"
                 >
                   Open Shop
-                  <ExternalLink className="h-3.5 w-3.5" />
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0" />
                 </a>
               </>
             )}
@@ -216,10 +217,10 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 hover:bg-red-50 hover:text-red-600 hover:border-red-200 px-3 py-2 text-xs font-medium text-slate-600 transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 hover:bg-red-50 hover:text-red-600 hover:border-red-200 px-2.5 sm:px-3 py-2 text-xs font-medium text-slate-600 whitespace-nowrap transition cursor-pointer"
             >
-              <LogOut className="h-3.5 w-3.5" />
-              Logout
+              <LogOut className="h-3.5 w-3.5 shrink-0" />
+              <span>Logout</span>
             </button>
           </div>
         </div>
@@ -262,30 +263,33 @@ export default function DashboardPage() {
 
         {/* Tab Bar + Refresh Button */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex bg-slate-200/70 p-1 rounded-xl">
+          <div className="inline-flex bg-slate-200/70 p-1 rounded-xl max-w-full">
             <button
               type="button"
               onClick={() => setActiveTab("orders")}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition cursor-pointer ${
                 activeTab === "orders"
                   ? "bg-white text-slate-900 shadow-xs"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              <ShoppingBag className="h-4 w-4" />
-              AI Orders ({orders.length})
+              <ShoppingBag className="h-4 w-4 shrink-0" />
+              <span>AI Orders ({orders.length})</span>
             </button>
             <button
               type="button"
               onClick={() => setActiveTab("products")}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition cursor-pointer ${
                 activeTab === "products"
                   ? "bg-white text-slate-900 shadow-xs"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              <Package className="h-4 w-4" />
-              Products Inventory ({products.length})
+              <Package className="h-4 w-4 shrink-0" />
+              <span className="sm:hidden">Products ({products.length})</span>
+              <span className="hidden sm:inline">
+                Products Inventory ({products.length})
+              </span>
             </button>
           </div>
 
@@ -296,7 +300,7 @@ export default function DashboardPage() {
               setRefreshing(true);
               loadDashboardData();
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3.5 py-2 text-xs font-medium text-slate-700 transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3.5 py-2 text-xs font-medium text-slate-700 whitespace-nowrap transition cursor-pointer"
           >
             <RefreshCw
               className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`}

@@ -1,3 +1,4 @@
+import type { ElementType } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -14,7 +15,7 @@ import {
 // 1. DATA & CONFIGURATION ARRAYS
 // ==========================================
 interface FeatureItem {
-  icon: React.ElementType;
+  icon: ElementType;
   title: string;
   description: string;
 }
@@ -79,39 +80,39 @@ const WORKFLOW_STEPS: WorkflowStep[] = [
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-slate-50 text-slate-900 overflow-x-hidden">
       {/* ---------------- NAVBAR ---------------- */}
-      <header className="bg-white/90 backdrop-blur border-b border-slate-200 sticky top-0 z-10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <header className="bg-white/90 backdrop-blur border-b border-slate-200 sticky top-0 z-20">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 min-h-16 py-2.5 flex items-center justify-between gap-2 sm:gap-4">
           {/* Brand Logo */}
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center">
+          <Link href="/" className="flex items-center gap-2.5 min-w-0">
+            <div className="h-9 w-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
               <Store className="h-5 w-5" />
             </div>
-            <div>
-              <span className="font-bold text-slate-900 block leading-tight">
-                LiveCart
+            <div className="min-w-0">
+              <span className="font-bold text-slate-900 block leading-tight whitespace-nowrap">
+                LiveCart AI
               </span>
-              <span className="text-[11px] text-slate-500">
+              <span className="hidden sm:block text-[11px] text-slate-500">
                 Live-Commerce Order Automation
               </span>
             </div>
           </Link>
 
           {/* Navigation Actions */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <Link
               href="/auth"
-              className="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-700 transition"
+              className="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-700 whitespace-nowrap transition"
             >
               Sign In
             </Link>
             <Link
               href="/auth"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white transition"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold text-white whitespace-nowrap transition"
             >
               Get Started
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
             </Link>
           </div>
         </div>
@@ -123,7 +124,7 @@ export default function HomePage() {
         <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-14 pb-16 sm:pt-20 sm:pb-20 text-center">
           {/* Top Pill Badge */}
           <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-semibold text-emerald-700 mb-6">
-            <Sparkles className="h-3.5 w-3.5" />
+            <Sparkles className="h-3.5 w-3.5 shrink-0" />
             <span>Built for Indian WhatsApp &amp; YouTube Live Sellers</span>
           </div>
 
@@ -136,7 +137,7 @@ export default function HomePage() {
           {/* Subtitle */}
           <p className="mt-5 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
             Stop manually matching hundreds of GPay screenshots and Hinglish
-            WhatsApp orders after every live stream. LiveCart extracts UTR
+            WhatsApp orders after every live stream. LiveCart AI extracts UTR
             numbers, catches reused receipts, and keeps your inventory accurate
             in real time.
           </p>
@@ -249,7 +250,7 @@ export default function HomePage() {
       {/* ---------------- FOOTER ---------------- */}
       <footer className="border-t border-slate-200 bg-white py-6">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-          <span>LiveCart — WhatsApp &amp; UPI Order Verification</span>
+          <span>LiveCart AI — WhatsApp &amp; UPI Order Verification</span>
           <span>Next.js • Drizzle ORM • Neon • Upstash Redis • Gemini AI</span>
         </div>
       </footer>
